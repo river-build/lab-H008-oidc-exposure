@@ -1,0 +1,21 @@
+# LAB VICTIM (H008) — OIDC exposure. id-token: write on a job reachable from an
+# untrusted PR. Attacker code on the runner can mint an OIDC identity token for the
+# repo (and, with a trusting cloud role, exchange it for cloud credentials).
+name: Lab OIDC
+
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: bash build.sh
